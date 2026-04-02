@@ -1,0 +1,127 @@
+import { useState, useEffect } from 'react';
+import { apiFetch } from '../../api';
+import { Video, Calendar, Clock, Users, Play, CheckCircle } from 'lucide-react';
+
+interface Props { teacherId: string; subjectId?: number; }
+
+export default function LiveClassesView({ teacherId, subjectId }: Props) {
+  const [classes, setClasses] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const subjectParam = subjectId ? `?subject_id=${subjectId}` : '';
+
+  useEffect(() => {
+    setLoading(true);
+    apiFetch(`/teacher/${teacherId}/online-classes${subjectParam}`)
+      .then(d => { setClasses(d); setLoading(false); })
+      .catch(e => { console.error(e); setLoading(false); });
+  }, [teacherId, subjectId]);
+
+  if (loading) return (
+    <div className="flex justify-center items-center h-64">
+      <div className="animate-spin rounded-full h-10 w-10 border-t-2" style={{ borderColor: '#20ABDC' }}></div>
+    </div>
+  );
+
+  const upcoming = classes.filter(c => c.is_upcoming);
+  const past = classes.filter(c => !c.is_upcoming);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold text-white">Live Classes</h2>
+        <button className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"
+          style={{ backgroundColor: '#20ABDC', color: '#110D11' }}>
+          <Play size={16} /> Start Live Class
+        </button>
+      </div>
+
+      {/* Upcoming Classes */}
+      {upcoming.length > 0 && (
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-wider mb-3" style={{ color: '#41D35E' }}>
+            Upcoming ({upcoming.length})
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {upcoming.map(c => {
+              const date = new Date(c.scheduled_time);
+              return (
+                <div key={c.id} className="p-5 rounded-xl relative overflow-hidden transition-all duration-200 hover:scale-[1.01]"
+                  style={{ backgroundColor: '#273343', border: '1px solid rgba(65,211,94,0.2)' }}>
+                  <div className="absolute top-0 right-0 w-24 h-24 rounded-bl-full opacity-5"
+                    style={{ backgroundColor: '#41D35E' }}></div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Video size={18} style={{ color: '#41D35E' }} />
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-full"
+                      style={{ backgroundColor: 'rgba(65,211,94,0.15)', color: '#41D35E' }}>Upcoming</span>
+                  </div>
+                  <h4 className="text-white font-semibold mb-3">{c.subject}</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center gap-2" style={{ color: '#818FA6' }}>
+                      <Calendar size={14} />
+                      <span>{date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                    </div>
+                    <div className="flex items-center gap-2" style={{ color: '#818FA6' }}>
+                      <Clock size={14} />
+                      <span>{date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {c.duration_minutes} min</span>
+                    </div>
+                  </div>
+                  <button className="w-full mt-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2"
+                    style={{ backgroundColor: 'rgba(65,211,94,0.15)', color: '#41D35E', border: '1px solid rgba(65,211,94,0.3)' }}>
+                    <Play size={14} /> Join Class
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Past Classes */}
+      {past.length > 0 && (
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-wider mb-3" style={{ color: '#818FA6' }}>
+            Past Classes ({past.length})
+          </h3>
+          <div className="rounded-xl overflow-hidden" style={{ backgroundColor: '#273343', border: '1px solid rgba(255,255,255,0.04)' }}>
+            {past.map((c, i) => {
+              const date = new Date(c.scheduled_time);
+              return (
+                <div key={c.id} className="flex items-center justify-between px-5 py-4 transition-colors"
+                  style={{ borderBottom: i < past.length - 1 ? '1px solid rgba(129,143,166,0.08)' : 'none' }}
+                  onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#1e2a38')}
+                  onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
+                  <div className="flex items-center gap-4">
+                    <div className="h-10 w-10 rounded-lg flex items-center justify-center"
+                      style={{ backgroundColor: 'rgba(129,143,166,0.1)' }}>
+                      <CheckCircle size={18} style={{ color: '#818FA6' }} />
+                    </div>
+                    <div>
+                      <p className="text-white font-medium text-sm">{c.subject}</p>
+                      <p className="text-xs" style={{ color: '#818FA6' }}>
+                        {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {c.duration_minutes} min
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Users size={14} style={{ color: '#818FA6' }} />
+                    <span className="text-sm font-medium" style={{ color: '#20ABDC' }}>{c.attendees}</span>
+                    <span className="text-xs" style={{ color: '#818FA6' }}>attended</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {classes.length === 0 && (
+        <div className="flex flex-col items-center justify-center h-48 rounded-xl"
+          style={{ backgroundColor: '#273343', border: '1px solid rgba(255,255,255,0.04)' }}>
+          <Video size={40} style={{ color: '#818FA6', opacity: 0.3 }} className="mb-3" />
+          <p style={{ color: '#818FA6' }}>No classes scheduled yet</p>
+        </div>
+      )}
+    </div>
+  );
+}
