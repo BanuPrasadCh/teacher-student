@@ -89,6 +89,8 @@ class Enrollment(Base):
     classroom = relationship("ClassRoom", back_populates="enrollments")
     quiz_marks = relationship("QuizMark", back_populates="enrollment")
     online_class_attendance = relationship("OnlineClassAttendance", back_populates="enrollment")
+    badges = relationship("Badge", back_populates="enrollment")
+    module_completions = relationship("StudentModuleCompletion", back_populates="enrollment")
 
 class Subject(Base):
     __tablename__ = "subjects"
@@ -154,6 +156,8 @@ class OnlineClass(Base):
     subject_id = Column(Integer, ForeignKey("subjects.id"), nullable=False)
     scheduled_time = Column(DateTime, nullable=False)
     duration_minutes = Column(Integer, nullable=False)
+    meeting_id = Column(String, nullable=True, unique=True, index=True)  # WebRTC room UUID
+    is_live = Column(Boolean, default=False, nullable=True)  # Currently broadcasting
     
     subject = relationship("Subject", back_populates="online_classes")
     attendances = relationship("OnlineClassAttendance", back_populates="online_class")
@@ -191,6 +195,7 @@ class CourseModule(Base):
     order_index = Column(Integer, default=0)
     
     subject = relationship("Subject", back_populates="modules")
+    student_completions = relationship("StudentModuleCompletion", back_populates="module")
 
 class Message(Base):
     __tablename__ = "messages"
@@ -202,3 +207,24 @@ class Message(Base):
     
     subject = relationship("Subject", back_populates="messages")
     sender = relationship("User", back_populates="messages")
+
+class Badge(Base):
+    __tablename__ = "badges"
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    enrollment_id = Column(Integer, ForeignKey("enrollments.id"), nullable=False)
+    name = Column(String, nullable=False)
+    description = Column(String)
+    icon_name = Column(String, default="Award")
+    earned_at = Column(DateTime, default=datetime.utcnow)
+    
+    enrollment = relationship("Enrollment", back_populates="badges")
+
+class StudentModuleCompletion(Base):
+    __tablename__ = "student_module_completions"
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    enrollment_id = Column(Integer, ForeignKey("enrollments.id"), nullable=False)
+    module_id = Column(Integer, ForeignKey("course_modules.id"), nullable=False)
+    completed_at = Column(DateTime, default=datetime.utcnow)
+    
+    enrollment = relationship("Enrollment", back_populates="module_completions")
+    module = relationship("CourseModule", back_populates="student_completions")

@@ -229,12 +229,56 @@ def seed_database():
         db.add(models.Message(subject_id=physics.id, sender_id=sender_id, content=content, timestamp=ts))
     db.commit()
 
+    # ── 13. Badges — Student achievements ──
+    badge_templates = [
+        {"name": "Quiz Master", "description": "Scored 100% on a quiz", "icon_name": "Trophy"},
+        {"name": "Perfect Attendance", "description": "Attended all online classes this month", "icon_name": "CalendarCheck"},
+        {"name": "Math Whiz", "description": "Top performer in Mathematics", "icon_name": "BrainCircuit"},
+        {"name": "Early Bird", "description": "Submitted an assignment before the deadline", "icon_name": "Clock"},
+        {"name": "Team Player", "description": "Helped peers in the discussion forum", "icon_name": "Users"}
+    ]
+    
+    badges_added = 0
+    # Assign some random badges to students 0 to 5
+    for enrollment in enrollments[:6]:
+        b_count = random.randint(1, 3)
+        chosen_badges = random.sample(badge_templates, b_count)
+        for b in chosen_badges:
+            db.add(models.Badge(
+                enrollment_id=enrollment.id, 
+                name=b["name"], 
+                description=b["description"], 
+                icon_name=b["icon_name"],
+                earned_at=now - timedelta(days=random.randint(1, 14))
+            ))
+            badges_added += 1
+    db.commit()
+
+    # ── 14. Module Completions ──
+    # Assign module completions dynamically
+    all_modules = db.query(models.CourseModule).all()
+    completions_added = 0
+    for enrollment in enrollments:
+        student_id = enrollment.student_id
+        for module in all_modules:
+            # Pseudo-random completion probability
+            if (student_id * module.id) % 100 < 60:  # 60% completion rate essentially
+                db.add(models.StudentModuleCompletion(
+                    enrollment_id=enrollment.id,
+                    module_id=module.id,
+                    completed_at=now - timedelta(days=random.randint(1, 10))
+                ))
+                completions_added += 1
+    db.commit()
+
     print("Database seeding completed successfully!")
     print(f"  - {len(student_names)} students enrolled in Class 10A")
     print(f"  - 2 subjects for Teacher 1 (Math + Physics)")
     print(f"  - {len(math_quizzes) + len(physics_quizzes)} quizzes with questions & marks")
     print(f"  - {len(online_classes)} online classes with attendance")
     print(f"  - {len(math_messages) + len(physics_messages)} messages")
+    print(f"  - {badges_added} badges awarded to top students")
+    print(f"  - {completions_added} module completions recorded")
     db.close()
 
 if __name__ == "__main__":

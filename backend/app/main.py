@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from .database import engine, Base
 from . import models
-from .routers import teacher, auth
+from .routers import teacher, auth, student, admin, profile, live
 
 # Create all tables in the database
 Base.metadata.create_all(bind=engine)
@@ -29,6 +30,24 @@ app.add_middleware(
 
 app.include_router(teacher.router)
 app.include_router(auth.router)
+app.include_router(student.router)
+app.include_router(admin.router)
+app.include_router(profile.router)
+app.include_router(live.router)
+
+@app.on_event("startup")
+def run_migrations():
+    """Safely add new columns without losing existing data."""
+    with engine.connect() as conn:
+        for stmt in [
+            "ALTER TABLE online_classes ADD COLUMN IF NOT EXISTS meeting_id VARCHAR UNIQUE",
+            "ALTER TABLE online_classes ADD COLUMN IF NOT EXISTS is_live BOOLEAN DEFAULT FALSE",
+        ]:
+            try:
+                conn.execute(text(stmt))
+                conn.commit()
+            except Exception:
+                pass
 
 @app.get("/")
 def read_root():

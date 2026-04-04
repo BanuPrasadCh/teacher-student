@@ -274,6 +274,34 @@ def get_students(teacher_id: int, subject_id: Optional[int] = None, db: Session 
         })
     return result
 
+class BadgeCreate(BaseModel):
+    enrollment_id: int
+    name: str
+    description: str
+    icon_name: str
+
+@router.post("/{teacher_id}/badges")
+def award_badge(teacher_id: int, badge: BadgeCreate, db: Session = Depends(get_db)):
+    # Verify enrollment is under this teacher's classes
+    _, _, classroom_ids = _get_subject_ids(db, teacher_id)
+    enrollment = db.query(models.Enrollment).filter(
+        models.Enrollment.id == badge.enrollment_id,
+        models.Enrollment.classroom_id.in_(classroom_ids)
+    ).first()
+    
+    if not enrollment:
+        raise HTTPException(status_code=403, detail="Not authorized or student not found")
+        
+    new_badge = models.Badge(
+        enrollment_id=badge.enrollment_id,
+        name=badge.name,
+        description=badge.description,
+        icon_name=badge.icon_name
+    )
+    db.add(new_badge)
+    db.commit()
+    return {"message": "Badge awarded successfully"}
+
 # ─── 9. Course modules ───
 @router.get("/{teacher_id}/courses")
 def get_courses(teacher_id: int, subject_id: Optional[int] = None, db: Session = Depends(get_db)):
