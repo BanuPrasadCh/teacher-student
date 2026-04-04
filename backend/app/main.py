@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from .database import engine, Base
 from . import models
-from .routers import teacher, auth, student, admin, profile, live
+from .routers import teacher, auth, student, admin, profile, live, ai
 
 # Create all tables in the database
 Base.metadata.create_all(bind=engine)
@@ -34,6 +34,7 @@ app.include_router(student.router)
 app.include_router(admin.router)
 app.include_router(profile.router)
 app.include_router(live.router)
+app.include_router(ai.router)
 
 @app.on_event("startup")
 def run_migrations():

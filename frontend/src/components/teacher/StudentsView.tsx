@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiFetch } from '../../api';
-import { Search, ArrowUpDown } from 'lucide-react';
+import { Search, ArrowUpDown, Award, X } from 'lucide-react';
 
 interface Props { teacherId: string; subjectId?: number; }
 
@@ -10,6 +10,37 @@ export default function StudentsView({ teacherId, subjectId }: Props) {
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<string>('name');
   const [sortAsc, setSortAsc] = useState(true);
+  
+  // Badge Modal State
+  const [badgeModalOpen, setBadgeModalOpen] = useState(false);
+  const [selectedEnrollment, setSelectedEnrollment] = useState<{id: number, name: string} | null>(null);
+  const [badgeForm, setBadgeForm] = useState({ name: '', description: '', icon_name: 'Award' });
+  const [badgeLoading, setBadgeLoading] = useState(false);
+
+  const handleAwardBadge = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedEnrollment) return;
+    
+    setBadgeLoading(true);
+    try {
+      await apiFetch(`/teacher/${teacherId}/badges`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          enrollment_id: selectedEnrollment.id,
+          ...badgeForm
+        })
+      });
+      setBadgeModalOpen(false);
+      setBadgeForm({ name: '', description: '', icon_name: 'Award' });
+      // Optionally trigger a notification toast here
+    } catch (err) {
+      console.error(err);
+      alert('Failed to award badge.');
+    } finally {
+      setBadgeLoading(false);
+    }
+  };
 
   const subjectParam = subjectId ? `?subject_id=${subjectId}` : '';
 
@@ -76,6 +107,7 @@ export default function StudentsView({ teacherId, subjectId }: Props) {
                   </span>
                 </th>
               ))}
+              <th className="px-4 py-3" style={{ color: '#818FA6' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -111,11 +143,51 @@ export default function StudentsView({ teacherId, subjectId }: Props) {
                   </div>
                 </td>
                 <td className="px-4 py-3 text-white">{s.quizzes_taken}</td>
+                <td className="px-4 py-3">
+                  <button 
+                    onClick={() => { setSelectedEnrollment({ id: s.enrollment_id, name: s.name }); setBadgeModalOpen(true); }}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded text-xs font-semibold hover:bg-opacity-80 transition-opacity"
+                    style={{ backgroundColor: 'rgba(32,171,220,0.1)', color: '#20ABDC' }}>
+                    <Award size={14} /> Award
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {badgeModalOpen && selectedEnrollment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl p-6" style={{ backgroundColor: '#1e2a38', border: '1px solid rgba(255,255,255,0.1)' }}>
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-bold text-white flex items-center gap-2"><Award className="text-yellow-400" /> Award Badge</h3>
+              <button onClick={() => setBadgeModalOpen(false)} className="text-gray-400 hover:text-white"><X size={20} /></button>
+            </div>
+            <p className="text-sm mb-4" style={{ color: '#818FA6' }}>Awarding to: <strong className="text-white">{selectedEnrollment.name}</strong></p>
+            
+            <form onSubmit={handleAwardBadge} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold mb-1 uppercase tracking-wider" style={{ color: '#818FA6' }}>Badge Name</label>
+                <input required type="text" placeholder="e.g. Star Student"
+                  value={badgeForm.name} onChange={e => setBadgeForm({...badgeForm, name: e.target.value})}
+                  className="w-full bg-[#110D11] border border-gray-700 text-white py-2 px-3 rounded-lg focus:outline-none focus:ring-1 focus:ring-cyan-500" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1 uppercase tracking-wider" style={{ color: '#818FA6' }}>Description</label>
+                <input required type="text" placeholder="e.g. For submitting all assignments on time."
+                  value={badgeForm.description} onChange={e => setBadgeForm({...badgeForm, description: e.target.value})}
+                  className="w-full bg-[#110D11] border border-gray-700 text-white py-2 px-3 rounded-lg focus:outline-none focus:ring-1 focus:ring-cyan-500" />
+              </div>
+              <button disabled={badgeLoading} type="submit" 
+                className="w-full py-2.5 mt-2 rounded-lg font-bold text-[#110D11] flex justify-center items-center gap-2 transition-all hover:bg-opacity-90"
+                style={{ backgroundColor: '#41D35E' }}>
+                {badgeLoading ? <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#110D11]"></div> : "Give Badge"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

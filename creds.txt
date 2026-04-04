@@ -1,0 +1,3 @@
+student1@school.com student123
+teacher1@school.com teacher123
+admin@school.com admin123 

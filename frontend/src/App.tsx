@@ -1,5 +1,8 @@
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import TeacherDashboard from './pages/TeacherDashboard';
+import StudentDashboard from './pages/StudentDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 import Login from './pages/Login';
 
 function ProtectedRoute({ children, allowedRole }: { children: JSX.Element, allowedRole: string }) {
@@ -35,9 +38,17 @@ function App() {
         } />
 
         {/* Future Stubs */}
+        {/* Student Dashboard */}
         <Route path="/student/*" element={
           <ProtectedRoute allowedRole="student">
-            <div className="text-white p-8">Student Dashboard Pipeline is starting soon...</div>
+            <StudentDashboard />
+          </ProtectedRoute>
+        } />
+
+        {/* Admin Dashboard */}
+        <Route path="/admin/*" element={
+          <ProtectedRoute allowedRole="admin">
+            <AdminDashboard />
           </ProtectedRoute>
         } />
         

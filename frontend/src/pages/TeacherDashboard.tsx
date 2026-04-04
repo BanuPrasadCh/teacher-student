@@ -12,9 +12,10 @@ import AssessmentsView from '../components/teacher/AssessmentsView';
 import MessagesView from '../components/teacher/MessagesView';
 import AnalyticsView from '../components/teacher/AnalyticsView';
 import LiveClassesView from '../components/teacher/LiveClassesView';
+import ProfileView from '../components/shared/ProfileView';
 import { apiFetch } from '../api';
 
-type TabKey = 'dashboard' | 'students' | 'courses' | 'assessments' | 'messages' | 'analytics' | 'live';
+type TabKey = 'dashboard' | 'students' | 'courses' | 'assessments' | 'messages' | 'analytics' | 'live' | 'profile';
 
 export default function TeacherDashboard() {
   const navigate = useNavigate();
@@ -39,6 +40,7 @@ export default function TeacherDashboard() {
     { name: 'Live Classes', key: 'live', icon: Video },
     { name: 'Messages', key: 'messages', icon: MessageSquare },
     { name: 'Analytics', key: 'analytics', icon: TrendingUp },
+    { name: 'Profile', key: 'profile', icon: User },
   ];
 
   const subjectIdParam = activeSubject === 'all' ? undefined : parseInt(activeSubject);
@@ -60,7 +62,9 @@ export default function TeacherDashboard() {
       case 'analytics':
         return <AnalyticsView teacherId={TEACHER_ID!} subjectId={subjectIdParam} />;
       case 'live':
-        return <LiveClassesView teacherId={TEACHER_ID!} subjectId={subjectIdParam} />;
+        return <LiveClassesView teacherId={TEACHER_ID!} subjectId={subjectIdParam} subjects={subjects} />;
+      case 'profile':
+        return <ProfileView />;
     }
   };
 
