@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'https://teacher-student-6hkl.vercel.app/api';
 
 export async function apiFetch(path: string, options?: RequestInit) {
   const token = localStorage.getItem('token');
