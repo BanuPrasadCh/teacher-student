@@ -2,25 +2,35 @@
   "version": 2,
   "builds": [
     {
-      "src": "api/index.py",
+      "src": "backend/api/index.py",
       "use": "@vercel/python",
       "config": {
         "maxLambdaSize": "50mb"
+      }
+    },
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
       }
     }
   ],
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "api/index.py"
+      "dest": "/backend/api/index.py"
     },
     {
       "src": "/ws/(.*)",
-      "dest": "api/index.py"
+      "dest": "/backend/api/index.py"
+    },
+    {
+      "handle": "filesystem"
     },
     {
       "src": "/(.*)",
-      "dest": "api/index.py"
+      "dest": "/frontend/dist/index.html"
     }
   ],
   "env": {
