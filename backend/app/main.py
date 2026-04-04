@@ -15,10 +15,7 @@ app = FastAPI(
 )
 
 # Setup CORS
-origins = [
-    "http://localhost:5173", # Vite default port
-    # Add other origins as needed
-]
+origins = ["*"] # Simplest way to allow any origin (e.g. Vercel) to call the API
 
 app.add_middleware(
     CORSMiddleware,
