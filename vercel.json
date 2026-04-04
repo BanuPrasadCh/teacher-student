@@ -32,10 +32,5 @@
       "src": "/(.*)",
       "dest": "/frontend/dist/index.html"
     }
-  ],
-  "env": {
-    "DATABASE_URL": "@database_url",
-    "AUTH_SECRET_KEY": "@auth_secret_key",
-    "GROQ_API_KEY": "@groq_api_key"
-  }
+  ]
 }
