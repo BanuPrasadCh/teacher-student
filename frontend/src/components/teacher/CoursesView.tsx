@@ -49,7 +49,7 @@ export default function CoursesView({ teacherId, subjectId }: Props) {
           </div>
 
           <div className="divide-y" style={{ borderColor: 'rgba(129,143,166,0.08)' }}>
-            {course.modules.map((mod: any, idx: number) => (
+            {course.modules.map((mod: any, _idx: number) => (
               <div key={mod.id} className="px-5 py-3 flex items-center gap-3 transition-colors"
                 onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#1e2a38')}
                 onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>

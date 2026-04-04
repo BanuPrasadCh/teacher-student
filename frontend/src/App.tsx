@@ -1,11 +1,10 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import TeacherDashboard from './pages/TeacherDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import Login from './pages/Login';
 
-function ProtectedRoute({ children, allowedRole }: { children: JSX.Element, allowedRole: string }) {
+function ProtectedRoute({ children, allowedRole }: { children: React.ReactNode, allowedRole: string }) {
   const token = localStorage.getItem('token');
   const role = localStorage.getItem('role');
 
@@ -45,16 +44,9 @@ function App() {
           </ProtectedRoute>
         } />
 
-        {/* Admin Dashboard */}
         <Route path="/admin/*" element={
           <ProtectedRoute allowedRole="admin">
             <AdminDashboard />
-          </ProtectedRoute>
-        } />
-        
-        <Route path="/admin/*" element={
-          <ProtectedRoute allowedRole="admin">
-            <div className="text-white p-8">Admin Dashboard Pipeline is starting soon...</div>
           </ProtectedRoute>
         } />
       </Routes>

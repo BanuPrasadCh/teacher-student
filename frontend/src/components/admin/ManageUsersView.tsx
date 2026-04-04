@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiFetch } from '../../api';
-import { Users, UserPlus, UserCog } from 'lucide-react';
+import { UserPlus, UserCog } from 'lucide-react';
 
 type RoleTab = 'teacher' | 'student';
 

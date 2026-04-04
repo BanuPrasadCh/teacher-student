@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiFetch } from '../../api';
-import { Clock, CheckCircle, AlertCircle, FileText, Plus, X, ChevronLeft, XCircle, UserX } from 'lucide-react';
+import { Clock, CheckCircle, AlertCircle, FileText, Plus, X, ChevronLeft, UserX } from 'lucide-react';
 
 interface Props { teacherId: string; subjectId?: number; }
 
@@ -301,7 +301,7 @@ function QuizDetailView({ detail, onBack, detailLoading }: { detail: any; onBack
             <p className="text-center py-8" style={{ color: '#818FA6' }}>All students have submitted! 🎉</p>
           ) : (
             <div className="divide-y" style={{ borderColor: 'rgba(129,143,166,0.08)' }}>
-              {detail.not_submitted.map((s: any, i: number) => (
+              {detail.not_submitted.map((s: any, _i: number) => (
                 <div key={s.student_id} className="flex items-center gap-3 px-5 py-3 transition-colors"
                   onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#1e2a38')}
                   onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>

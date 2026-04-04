@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiFetch } from '../../api';
-import { User, Mail, ShieldAlert, CheckCircle, Save } from 'lucide-react';
+import { User, ShieldAlert, CheckCircle, Save } from 'lucide-react';
 
 export default function ProfileView() {
   const [profile, setProfile] = useState<any>(null);

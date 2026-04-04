@@ -13,7 +13,7 @@ interface Props {
 // Very lightweight markdown renderer — bold, headers, bullets, links
 function MarkdownRenderer({ content }: { content: string }) {
   const lines = content.split('\n');
-  const elements: JSX.Element[] = [];
+  const elements: React.ReactNode[] = [];
   let key = 0;
 
   const renderInline = (text: string) => {

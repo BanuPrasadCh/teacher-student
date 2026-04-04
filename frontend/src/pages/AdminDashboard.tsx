@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiFetch } from '../api';
 import { 
   LogOut, LayoutDashboard, Users, BookOpen, 
   Building, Menu, X, ShieldAlert, User
@@ -94,8 +93,7 @@ export default function AdminDashboard() {
 
           <div className="p-4 mt-auto">
             <button onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
-              style={{ color: '#818FA6', hover: { color: 'white' } }}>
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-[#818FA6] hover:text-white">
               <LogOut size={18} />
               Logout
             </button>

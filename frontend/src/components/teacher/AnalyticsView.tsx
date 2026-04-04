@@ -75,7 +75,7 @@ export default function AnalyticsView({ teacherId, subjectId }: Props) {
                 <XAxis dataKey="date" tick={{ fill: '#818FA6', fontSize: 11 }} />
                 <YAxis tick={{ fill: '#818FA6', fontSize: 11 }} domain={[0, 100]} />
                 <Tooltip contentStyle={tooltipStyle}
-                  formatter={(value: any, name: string) => {
+                  formatter={(value: any, name: any) => {
                     if (name === 'rate') return [`${value}%`, 'Attendance Rate'];
                     return [value, name];
                   }} />
