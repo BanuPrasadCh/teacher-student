@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, Users, Wifi, WifiOff } from 'lucide-react';
+import { API_BASE, apiFetch } from '../../api';
 
 interface LiveRoomProps {
   meetingId: string;
@@ -169,7 +170,13 @@ export default function LiveRoom({ meetingId, role, subjectName, onEnd }: LiveRo
 
       // Open signaling WebSocket
       const token = localStorage.getItem('token') || '';
-      const ws = new WebSocket(`ws://localhost:8000/ws/room/${meetingId}?token=${encodeURIComponent(token)}`);
+      
+      // Convert http(s) API_BASE to ws(s) root URL
+      const wsProtocol = API_BASE.startsWith('https') ? 'wss://' : 'ws://';
+      const wsHost = API_BASE.split('://')[1].split('/')[0];
+      const wsUrl = `${wsProtocol}${wsHost}/ws/room/${meetingId}?token=${encodeURIComponent(token)}`;
+      
+      const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => { if (mounted) setConnected(true); };
@@ -291,11 +298,11 @@ export default function LiveRoom({ meetingId, role, subjectName, onEnd }: LiveRo
   const handleLeave = async () => {
     if (role === 'teacher') {
       wsRef.current?.send(JSON.stringify({ type: 'end_class' }));
-      const token = localStorage.getItem('token');
-      await fetch(`http://localhost:8000/api/live/end/${meetingId}`, {
-        method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      try {
+        await apiFetch(`/live/end/${meetingId}`, { method: 'PATCH' });
+      } catch (e) {
+        console.error('Failed to mark class as ended:', e);
+      }
     } else {
       wsRef.current?.send(JSON.stringify({ type: 'leave' }));
     }
