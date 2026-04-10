@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api';
 import { 
   LogOut, LayoutDashboard, BookOpen, FileText, 
-  BarChart2, Trophy, Navigation, Bell, Search, Menu, X, User, Radio
+  BarChart2, Trophy, Navigation, Bell, Search, Menu, X, User, Radio, MessageSquare
 } from 'lucide-react';
 
 // Components we will build
@@ -15,9 +15,10 @@ import AchievementsView from '../components/student/AchievementsView';
 import LearningJourneyView from '../components/student/LearningJourneyView';
 import NotificationsView from '../components/student/NotificationsView';
 import LiveClassView from '../components/student/LiveClassView';
+import MessagesView from '../components/student/MessagesView';
 import ProfileView from '../components/shared/ProfileView';
 
-type Tab = 'dashboard' | 'courses' | 'assessments' | 'analytics' | 'achievements' | 'journey' | 'notifications' | 'live' | 'profile';
+type Tab = 'dashboard' | 'courses' | 'assessments' | 'analytics' | 'achievements' | 'journey' | 'notifications' | 'live' | 'messages' | 'profile';
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
@@ -59,6 +60,7 @@ export default function StudentDashboard() {
     { id: 'journey', label: 'Learning Journey', icon: Navigation },
     { id: 'notifications', label: 'Notifications', icon: Bell },
     { id: 'live', label: 'Live Classes', icon: Radio },
+    { id: 'messages', label: 'Messages', icon: MessageSquare },
     { id: 'profile', label: 'My Profile', icon: User },
   ];
 
@@ -161,9 +163,10 @@ export default function StudentDashboard() {
             {activeTab === 'analytics' && <AnalyticsView studentId={studentId} />}
             {activeTab === 'achievements' && <AchievementsView studentId={studentId} />}
             {activeTab === 'journey' && <LearningJourneyView studentId={studentId} />}
-            {activeTab === 'notifications' && <NotificationsView studentId={studentId} />}
-            {activeTab === 'live' && <LiveClassView studentId={studentId} />}
-            {activeTab === 'profile' && <ProfileView />}
+            { activeTab === 'notifications' && <NotificationsView studentId={studentId} /> }
+            { activeTab === 'live' && <LiveClassView studentId={studentId} /> }
+            { activeTab === 'messages' && <MessagesView studentId={studentId} profile={profile} /> }
+            { activeTab === 'profile' && <ProfileView /> }
           </div>
         </div>
       </main>

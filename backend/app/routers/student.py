@@ -406,3 +406,72 @@ def get_learning_journey(student_id: int, db: Session = Depends(get_db)):
         })
         
     return journey
+
+# ─── 13. Subjects ───
+@router.get("/{student_id}/subjects")
+def get_subjects(student_id: int, db: Session = Depends(get_db)):
+    subjects, _, _ = _get_subject_ids(db, student_id)
+    return [{"id": s.id, "name": s.name, "classroom_id": s.classroom_id,
+             "class_no": s.classroom.class_no} for s in subjects]
+
+# ─── 14. Messages ───
+@router.get("/{student_id}/messages")
+def get_messages(student_id: int, subject_id: int, db: Session = Depends(get_db)):
+    msgs = db.query(models.Message).filter(
+        models.Message.subject_id == subject_id
+    ).order_by(models.Message.timestamp.asc()).limit(100).all()
+    return [{
+        "id": m.id, "sender_name": m.sender.teacher_profile.name if m.sender.role == models.UserRole.teacher
+              else (m.sender.student_profile.name if m.sender.role == models.UserRole.student else m.sender.email),
+        "sender_email": m.sender.email, "role": m.sender.role.value,
+        "content": m.content, "timestamp": m.timestamp.isoformat()
+    } for m in msgs]
+
+class SendMessageRequest(BaseModel):
+    subject_id: int
+    content: str
+
+@router.post("/{student_id}/messages")
+def send_message(student_id: int, req: SendMessageRequest, db: Session = Depends(get_db)):
+    student = db.query(models.Student).filter(models.Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    msg = models.Message(subject_id=req.subject_id, sender_id=student.user_id, content=req.content)
+    db.add(msg)
+    db.commit()
+    db.refresh(msg)
+    return {"id": msg.id, "content": msg.content, "timestamp": msg.timestamp.isoformat()}
+
+# ─── 15. Notifications ───
+@router.get("/{student_id}/notifications")
+def get_notifications(student_id: int, db: Session = Depends(get_db)):
+    student = db.query(models.Student).filter(models.Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+        
+    notifications = db.query(models.Notification).filter(
+        models.Notification.user_id == student.user_id
+    ).order_by(models.Notification.created_at.desc()).all()
+    
+    return [{
+        "id": n.id,
+        "type": n.type.value,
+        "title": n.title,
+        "message": n.message,
+        "read": n.read,
+        "date": n.created_at.isoformat()
+    } for n in notifications]
+
+@router.put("/{student_id}/notifications/read")
+def mark_notifications_read(student_id: int, db: Session = Depends(get_db)):
+    student = db.query(models.Student).filter(models.Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+        
+    db.query(models.Notification).filter(
+        models.Notification.user_id == student.user_id,
+        models.Notification.read == False
+    ).update({"read": True})
+    db.commit()
+    
+    return {"message": "Notifications marked as read"}

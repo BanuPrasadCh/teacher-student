@@ -1,26 +1,49 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Bell, Trophy, BookOpen, AlertCircle } from 'lucide-react';
+import { apiFetch } from '../../api';
 
-export default function NotificationsView({ studentId: _studentId }: { studentId: string }) {
-  // In a real app, this would be fetched from the backend. Since the schema
-  // didn't explicitly have a Notifications table, we simulate it based on user context.
-  const [notifications] = useState([
-    { id: 1, type: 'achievement', title: 'New Badge Earned!', message: 'You just earned the "Quiz Master" badge. Keep it up!', date: new Date().toISOString(), read: false },
-    { id: 2, type: 'course', title: 'New Module Available', message: 'Chapter 5 is now unlocked in Mathematics.', date: new Date(Date.now() - 86400000).toISOString(), read: false },
-    { id: 3, type: 'alert', title: 'Upcoming Deadline', message: 'Physics Quiz 2 is due tomorrow.', date: new Date(Date.now() - 172800000).toISOString(), read: true },
-  ]);
+export default function NotificationsView({ studentId }: { studentId: string }) {
+  const [notifications, setNotifications] = useState<any[]>([]);
+
+  const fetchNotifications = async () => {
+    try {
+      const data = await apiFetch(`/student/${studentId}/notifications`);
+      setNotifications(data);
+    } catch (e) {
+      console.error("Failed to load notifications:", e);
+    }
+  };
+
+  useEffect(() => {
+    if (studentId) {
+      fetchNotifications();
+    }
+  }, [studentId]);
+
+  const markAllAsRead = async () => {
+    try {
+      await apiFetch(`/student/${studentId}/notifications/read`, { method: 'PUT' });
+      fetchNotifications();
+    } catch (e) {
+      console.error("Failed to mark notifications as read:", e);
+    }
+  };
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-white mb-2">Notifications</h2>
-        <button className="text-sm font-medium transition-colors" style={{ color: '#20ABDC' }}>
+        <button onClick={markAllAsRead} className="text-sm font-medium transition-colors hover:underline" style={{ color: '#20ABDC' }}>
           Mark all as read
         </button>
       </div>
 
       <div className="space-y-3">
-        {notifications.map(n => {
+        {notifications.length === 0 ? (
+          <div className="text-center p-8 text-gray-500 bg-[#273343] rounded-xl border border-white/5">
+            You have no notifications.
+          </div>
+        ) : notifications.map(n => {
           let Icon = Bell;
           let color = '#w0ABDC';
           let bgColor = 'rgba(32,171,220,0.1)';

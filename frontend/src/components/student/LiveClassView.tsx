@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiFetch } from '../../api';
-import { Radio, UserCheck, Clock } from 'lucide-react';
+import { Radio, UserCheck, Clock, PlayCircle, Calendar } from 'lucide-react';
 import LiveRoom from '../shared/LiveRoom';
 
 interface Props {
@@ -110,6 +110,47 @@ export default function LiveClassView({ studentId: _studentId }: Props) {
           })}
         </div>
       )}
+
+      {/* Previous Classes Section */}
+      <div className="pt-8">
+        <h2 className="text-xl font-bold text-white mb-4">Previous Classes</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[
+            { id: 1, title: 'Introduction to Calculus', subject: 'Mathematics', date: 'Oct 10, 2023', duration: '45m', link: 'https://www.youtube.com/watch?v=WUvTyaaNkzM' }, // 3Blue1Brown Essence of Calculus
+            { id: 2, title: 'Laws of Motion', subject: 'Physics', date: 'Oct 8, 2023', duration: '50m', link: 'https://www.youtube.com/watch?v=kKKM8Y-u7ds' },   // CrashCourse Physics
+            { id: 3, title: 'Chemical Bonding', subject: 'Chemistry', date: 'Oct 5, 2023', duration: '55m', link: 'https://www.youtube.com/watch?v=QXT4OVM4vXI' }, // CrashCourse Chemistry
+          ].map(cls => (
+            <div key={cls.id} className="p-5 rounded-2xl flex flex-col transition-all hover:scale-[1.02]"
+              style={{ backgroundColor: '#273343', border: '1px solid rgba(255,255,255,0.04)' }}>
+              
+              <div className="mb-3 flex justify-between items-start">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-md" style={{ backgroundColor: 'rgba(32,171,220,0.15)', color: '#20ABDC' }}>
+                  {cls.subject}
+                </span>
+                <div className="flex items-center gap-1 text-xs text-gray-500">
+                  <Clock size={12} />
+                  {cls.duration}
+                </div>
+              </div>
+              
+              <h3 className="text-white font-semibold mb-2 flex-1">{cls.title}</h3>
+              
+              <div className="flex items-center justify-between mt-auto pt-4 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }}>
+                <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                  <Calendar size={14} />
+                  {cls.date}
+                </div>
+                <a href={cls.link} target="_blank" rel="noreferrer" 
+                   className="flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-white"
+                   style={{ color: '#41D35E' }}>
+                  <PlayCircle size={16} />
+                  Watch
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

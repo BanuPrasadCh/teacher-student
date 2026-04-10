@@ -299,6 +299,15 @@ def award_badge(teacher_id: int, badge: BadgeCreate, db: Session = Depends(get_d
         icon_name=badge.icon_name
     )
     db.add(new_badge)
+    
+    notification = models.Notification(
+        user_id=enrollment.student.user_id,
+        type=models.NotificationType.achievement,
+        title="New Badge Earned!",
+        message=f'You just earned the "{badge.name}" badge. Keep it up!'
+    )
+    db.add(notification)
+    
     db.commit()
     return {"message": "Badge awarded successfully"}
 
@@ -450,6 +459,20 @@ def create_quiz(teacher_id: int, req: CreateQuizRequest, db: Session = Depends(g
             correct_option=q_data["correct_option"],
         )
         db.add(question)
+    
+    # Notify students
+    enrollments = db.query(models.Enrollment).filter(
+        models.Enrollment.classroom_id == subject.classroom_id
+    ).all()
+    for e in enrollments:
+        notification = models.Notification(
+            user_id=e.student.user_id,
+            type=models.NotificationType.alert,
+            title="New Quiz Assigned",
+            message=f'"{quiz.title}" has been assigned in {subject.name}.'
+        )
+        db.add(notification)
+        
     db.commit()
 
     return {"id": quiz.id, "title": quiz.title, "questions_added": len(req.questions)}

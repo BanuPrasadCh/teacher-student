@@ -9,6 +9,11 @@ class UserRole(enum.Enum):
     teacher = "teacher"
     student = "student"
 
+class NotificationType(enum.Enum):
+    achievement = "achievement"
+    course = "course"
+    alert = "alert"
+
 class User(Base):
     __tablename__ = "users"
     
@@ -21,6 +26,7 @@ class User(Base):
     teacher_profile = relationship("Teacher", back_populates="user", uselist=False)
     student_profile = relationship("Student", back_populates="user", uselist=False)
     messages = relationship("Message", back_populates="sender")
+    notifications = relationship("Notification", back_populates="user")
 
 class Admin(Base):
     __tablename__ = "admins"
@@ -228,3 +234,16 @@ class StudentModuleCompletion(Base):
     
     enrollment = relationship("Enrollment", back_populates="module_completions")
     module = relationship("CourseModule", back_populates="student_completions")
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    type = Column(Enum(NotificationType), nullable=False)
+    title = Column(String, nullable=False)
+    message = Column(String, nullable=False)
+    read = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User", back_populates="notifications")
