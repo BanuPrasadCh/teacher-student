@@ -4,8 +4,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    DATABASE_URL: str = "postgresql+psycopg://user:password@localhost/dbname"
-    
+    DATABASE_URL: str = "postgresql://neondb_owner:npg_iXO1qQaH7flK@ep-lingering-sun-a1z5oexd-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
     class Config:
         env_file = ".env"
         extra = "ignore"
